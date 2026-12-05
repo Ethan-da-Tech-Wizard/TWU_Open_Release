@@ -13,7 +13,7 @@ jobs:
     name: placeholder and leak check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Placeholder, private-path, key and overclaim check
         env:
           CHECK_PLACEHOLDERS_IGNORE_FILE: tools/leak_ignore.txt
@@ -23,7 +23,7 @@ jobs:
     name: queue copies are identical
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh tools/check_queue_sync.sh
 
   test:
@@ -43,7 +43,7 @@ jobs:
           - stop_latch_autonomy
           - write_guards
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
