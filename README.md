@@ -1,5 +1,7 @@
 # TWU open release: guardrails for AI agents that break things
 
+[![CI](https://github.com/Ethan-da-Tech-Wizard/TWU_Open_Release/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-da-Tech-Wizard/TWU_Open_Release/actions/workflows/ci.yml)
+
 I run several AI coding agents against one workspace, and I build small, standard-library-only Python tools so they are less likely to overwrite each other, run away, or leak secrets. They reduce those accidents; they do not eliminate them (recovery stories 24 and 34 record overwrites that still happened). Agents write most of the code. I set the rules, decide what counts as a pass, and review what comes back.
 
 What makes this repo different is the record of failures. When something broke I wrote down what happened, how I found it, the fix and the test that now guards it. Five of those stories are the best place to start: a claim of mine that turned out wrong, a `--help` flag that ran a command, a scan that timed out, a fix that broke its own tests, and a filter that would have missed real leaks.

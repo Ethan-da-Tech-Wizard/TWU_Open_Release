@@ -19,7 +19,7 @@ Several tools write receipts and baselines under `data/` (listeners, startup ite
 
 ## Reporting a vulnerability
 
-Please use GitHub's **private vulnerability reporting**: open the repository's **Security** tab and choose **Report a vulnerability**. That creates a private advisory visible only to me and to you. I have no email address for security reports on purpose; please do not open a public issue for a vulnerability.
+Please use GitHub's **private vulnerability reporting**: open the repository's **Security** tab and choose **Report a vulnerability**, or go directly to [Report a vulnerability](https://github.com/Ethan-da-Tech-Wizard/TWU_Open_Release/security/advisories/new). That creates a private advisory visible only to me and to you. I have no email address for security reports on purpose; please do not open a public issue for a vulnerability.
 
 Useful in a report: the component and file, what you did, what you expected, what happened, and the Python and OS version. If it is about `malakopia_job_queue.py`, say so: that module ships in two identical copies (`malakopia_core/scripts/` and `enki_waypoint/scripts/`), and a fix must land in both. `tools/check_queue_sync.sh` checks they match.
 
@@ -32,4 +32,4 @@ The pre-commit and pre-push hooks in `secret_leak_tools` stop accidents. They do
 
 ## Supported versions
 
-Only the latest commit on the default branch. There are no releases.
+Only the latest release and the latest commit on the default branch.
