@@ -44,7 +44,7 @@ jobs:
           - write_guards
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Run the component's tests with a scratch HOME and TMPDIR
