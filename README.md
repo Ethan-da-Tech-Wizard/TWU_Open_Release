@@ -45,6 +45,8 @@ cd TWU_Open_Release        # the folder you cloned
 PYTHON=/path/to/python3.13 ./run_all_tests.sh
 ```
 
+![Verified run of ./run_all_tests.sh showing 583 tests and repo checks passing](docs/assets/verified-run.png)
+
 CI (`.github/workflows/ci.yml`) is a matrix of ubuntu-24.04 and macOS, Python 3.9 and 3.13. For the release commit all 26 jobs were green: [run 44962057871](https://github.com/Ethan-da-Tech-Wizard/TWU_Open_Release/actions/runs/44962057871). I ran the tests myself only on macOS. The Linux code paths (systemd units, cron, `/proc`) are exercised by tests with fixtures, not on a real Linux machine I operate.
 
 ## Related repositories
