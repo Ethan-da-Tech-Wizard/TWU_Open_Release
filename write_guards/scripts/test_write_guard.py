@@ -396,6 +396,28 @@ class Env(Base):
         self.assertEqual(slept, [7.0])
 
 
+class TouchCli(Base):
+    """The `touch` sub-command: refresh a lock's heartbeat from the shell."""
+
+    def test_touch_refreshes_the_heartbeat(self):
+        """An aged lock gets a newer modification time after `touch`, and the command exits 0."""
+        p = os.path.join(self.root, "t.txt")
+        wg.acquire(p, "A", "s", self.root)          # make a real lock
+        lp = wg.lock_path_for(p, self.root)
+        old = time.time() - 100
+        os.utime(lp, (old, old))                    # pretend it is 100 seconds old
+        r = cli("touch", "--path", p, "--root", self.root)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertGreater(os.stat(lp).st_mtime, old)
+
+    def test_touch_without_a_lock_exits_1(self):
+        """No lock for the path: exit 1 and a NO-LOCK line on stderr."""
+        p = os.path.join(self.root, "none.txt")
+        r = cli("touch", "--path", p, "--root", self.root)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("NO-LOCK path=", r.stderr.decode())
+
+
 class RedTeam5(unittest.TestCase):
     """Seat-5 bypass hunt: each test failed against the first release."""
     def setUp(self):

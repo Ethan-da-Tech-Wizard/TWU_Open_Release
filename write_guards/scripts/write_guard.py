@@ -3,10 +3,12 @@
 
   write_guard.py write  --path P --task-root R --agent A [--session S] [--root DATA_ROOT] [--data-file F|-] [--ttl SECONDS]
   write_guard.py append --path P --task-root R --agent A ...     (same options; appends one line)
+  write_guard.py touch  --path P --root DATA_ROOT                refresh the lock's heartbeat (exit 1 if no lock)
   write_guard.py lock-status --root DATA_ROOT                    JSON list of lock files and their holders
   write_guard.py reclaim-stale --root DATA_ROOT                  remove locks whose holder is dead or whose TTL expired
 
-Exit codes: 0 ok, 2 REFUSED (outside root, or an unsafe path), 75 BLOCKED-BY-LOCK. No retry loops.
+Exit codes: 0 ok, 1 NO-LOCK (touch found no lock), 2 REFUSED (outside root, or an unsafe path), 75 BLOCKED-BY-LOCK.
+No retry loops.
 
 What it is: a lock file per target path (under DATA_ROOT/data/locks, mode 0600 in a 0700 folder) so that two cooperating
 writers do not write the same file at once, plus a check that a write stays inside a declared task root.
@@ -615,6 +617,9 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--root", required=True)
         p.add_argument("--agent", default="reclaim-cli")
+    p = sub.add_parser("touch")
+    p.add_argument("--path", required=True)
+    p.add_argument("--root", required=True)
     a = ap.parse_args(argv)
     try:
         if a.cmd in ("write", "append"):
@@ -630,6 +635,12 @@ def main(argv=None):
             res = fn(a.path, data, a.task_root, a.agent, a.session, a.root, a.ttl, _hook=hook)
             # Success line: the action and the resolved path that was written.
             print("OK %s %s" % (a.cmd, res))
+        elif a.cmd == "touch":
+            if touch(a.path, a.root):
+                print("OK touch %s" % lock_path_for(a.path, a.root))
+            else:
+                print("NO-LOCK path=%s" % a.path, file=sys.stderr)
+                return 1
         elif a.cmd == "lock-status":
             # Machine-readable output for scripts and for humans.
             print(json.dumps(lock_status(a.root), indent=1))

@@ -33,7 +33,7 @@ Real output of the third command (the paths and hashes differ on every run):
 CONCURRENT MODIFICATION: <work>/notes.txt changed since it was read (expected 2d27fbdf4e8c, found 81db67b6a570); nothing written
 exit 3
 ```
-Exit codes: `guarded_write.py` 0 written, 3 conflict, 2 bad use or refusal. `write_guard.py` 0 ok, 2 refused (outside the root or an unsafe path), 75 blocked by another writer's lock. There are no retry loops: the caller decides.
+Exit codes: `guarded_write.py` 0 written, 3 conflict, 2 bad use or refusal. `write_guard.py` 0 ok, 1 no lock to refresh (`touch` only), 2 refused (outside the root or an unsafe path), 75 blocked by another writer's lock. There are no retry loops: the caller decides.
 
 `signal_guard.py` is **not applied automatically**: nothing here installs itself (no `.pth`, no `sitecustomize`). A test suite calls `signal_guard.install()`. Once installed, any process that has `unittest` loaded gets the blocks, including a program that imports `unittest` for some other reason and legitimately signals pid 1 or a negative pid.
 
@@ -42,6 +42,13 @@ Exit codes: `guarded_write.py` 0 written, 3 conflict, 2 bad use or refusal. `wri
 - `guarded_write.py` also creates a temp file `.gw-<random>` beside the target, renamed over it or removed.
 - `write_guard.py` keeps locks under `<data root>/data/locks/` (data root = `--root`, default the task root): lock records (mode 0600, folder 0700) and `reclaim.log.jsonl`. They name agents and paths: do not commit `data/`.
 - `write_guard.py` writes a temp file `.wg-<random>.tmp` beside the target, renamed over it or removed.
+
+## Keeping a lock alive from the shell
+A lock expires `--ttl` seconds after its last heartbeat (default 300). A long operation that holds a lock can refresh it with `touch`:
+```bash
+python3 -B scripts/write_guard.py touch --path "$work/sub/a.txt" --root "$work"    # exit 0 and "OK touch <lock file>"
+```
+`--root` is the data root, the folder that holds `data/locks/`. If there is no lock for the path (never taken, released, or already reclaimed), `touch` prints `NO-LOCK path=...` to stderr and exits 1; it does not create a lock. Exit 1 means the caller no longer holds the lock and should stop or take it again.
 
 ## Configuration
 All settings are environment variables. An **empty value is the same as unset**. `config.example.env` lists every variable.
@@ -69,7 +76,7 @@ Both writers resolve the target, open its parent folder once with `O_DIRECTORY |
 - Lock liveness is a pid check on this host; a recycled pid looks alive until its TTL expires, and a lock folder shared between machines is judged against the wrong process table.
 - Not tested on network filesystems. macOS tested; **Linux not run**.
 - On macOS, two processes creating the same new file relative to a directory descriptor at the same instant can see a spurious `ENOENT` (observed here, about half of simultaneous first-time creations); the code retries up to 50 times. This workaround is only exercised on macOS.
-- `write_guard.touch()` (lock heartbeat) has no CLI command; it is public API for long-running writers.
+- `write_guard.py touch` refreshes a lock's heartbeat but does not check who holds it, so any caller that can name the path and root can keep another writer's lock alive. It never creates a lock.
 
 ## How to run the tests
 ```bash
@@ -90,7 +97,7 @@ Skipped or failed: none. Not run from a fresh git clone (run in a working copy).
 ## Architecture
 ```
 guarded_write.py: hash PATH | write PATH --expect SHA     flock (per-user lock folder) + temp file + rename
-write_guard.py:   write | append | lock-status | reclaim-stale   lock files + task-root validation
+write_guard.py:   write | append | touch | lock-status | reclaim-stale   lock files + task-root validation
 signal_guard.py:  install() wraps os.kill / os.killpg; refuses dangerous targets only while unittest is loaded
 ```
 
